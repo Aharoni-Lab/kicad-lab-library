@@ -806,7 +806,7 @@
 				)
 			)
 		)
-		(property "Validated" "No"
+		(property "Validated" "Yes"
 			(at 0 -16.51 0)
 			(show_name no)
 			(do_not_autoplace no)
