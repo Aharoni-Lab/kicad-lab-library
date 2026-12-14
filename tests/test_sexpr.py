@@ -149,8 +149,12 @@ class TestParseKicadFile:
             parse_kicad_file('(footprint "X" (layer "F.Cu"))', 'kicad_symbol_lib')
 
     def test_several_top_level_forms_raise(self):
-        with pytest.raises(ValueError, match="several top-level forms"):
+        with pytest.raises(ValueError, match="2 top-level items"):
             parse_kicad_file('(kicad_symbol_lib) (kicad_symbol_lib)', 'kicad_symbol_lib')
 
     def test_any_of_several_roots(self):
         assert parse_kicad_file('(fp_lib_table (version 7))', 'sym_lib_table', 'fp_lib_table')
+
+    def test_bare_root_keyword_without_paren_raises(self):
+        with pytest.raises(ValueError, match="top-level items"):
+            parse_kicad_file('kicad_symbol_lib (symbol "A")', 'kicad_symbol_lib')

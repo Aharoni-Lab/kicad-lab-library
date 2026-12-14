@@ -66,9 +66,19 @@ def parse_kicad_file(text: str, *roots: str) -> list:
     libraries pasted together, which would otherwise yield no symbols
     and vacuously pass every check.
     """
-    tree = parse_sexpr(text)
-    if not (isinstance(tree, list) and tree and isinstance(tree[0], str) and tree[0] in roots):
-        found = tree[0] if isinstance(tree, list) and tree and isinstance(tree[0], str) else "several top-level forms"
+    parse_sexpr(text)  # validates tokens and parenthesis order
+    # Look at the raw top level: parse_sexpr unwraps a single form, so a bare
+    # "kicad_symbol_lib (symbol ...)" (no opening paren) would look the same
+    # as a real library.
+    top, _ = _parse_tokens(_tokenize(text), 0)
+    if len(top) != 1 or not isinstance(top[0], list):
+        raise ValueError(
+            f"Expected one ({' or ('.join(roots)} ...) form, found "
+            f"{len(top)} top-level items"
+        )
+    tree = top[0]
+    if not (tree and isinstance(tree[0], str) and tree[0] in roots):
+        found = tree[0] if tree and isinstance(tree[0], str) else tree[:1]
         raise ValueError(
             f"Expected one ({' or ('.join(roots)} ...) form, found {found!r}"
         )
