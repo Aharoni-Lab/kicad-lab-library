@@ -143,6 +143,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         help="Write auto-generated library tables to disk.")
     parser.add_argument('--renders-url', default=None,
         help="Base URL for rendered SVG previews (used in --report).")
+    parser.add_argument('--base', default=None, metavar='REV',
+        help="Git revision to compare against (used in --report): symbol "
+             "tables then list only the symbols added or modified since "
+             "REV, and summarise the unchanged ones.")
     parser.add_argument('--renders-dir', default=None,
         help="Local directory containing rendered SVGs (used in --report).")
 
@@ -309,11 +313,24 @@ def main(argv: Optional[List[str]] = None) -> int:
         symbol_names: Dict[str, List[str]] = {}
         for fpath, syms in all_parsed.items():
             symbol_names[str(fpath)] = [s.name for s in syms]
+        symbol_changes = None
+        if args.base:
+            from validator.changes import symbol_changes as diff_symbols
+            symbol_changes = {}
+            for fpath in all_parsed:
+                try:
+                    symbol_changes[str(fpath)] = diff_symbols(repo_root, args.base, fpath)
+                except RuntimeError as exc:
+                    # Without the base, fall back to listing every symbol.
+                    print(f"Warning: {exc}; listing every symbol", file=sys.stderr)
+                    symbol_changes = None
+                    break
         print(generate_report(
             results,
             renders_url=args.renders_url,
             render_files=render_files,
             symbol_names=symbol_names,
+            symbol_changes=symbol_changes,
         ))
 
     # Exit code
