@@ -6,6 +6,7 @@ silently ship a wrong or empty report on every PR.
 """
 from __future__ import annotations
 
+from validator.changes import SymbolChanges
 from validator.checks import CheckResult
 from validator.report import generate_report
 
@@ -108,3 +109,39 @@ class TestRenderPreviews:
         path = 'symbols/AharoniLab_Test.kicad_sym'
         out = generate_report({path: _ok()}, symbol_names={path: ['GoodPart']})
         assert 'Preview' not in out
+
+
+class TestChangedSymbolsOnly:
+    PATH = 'symbols/AharoniLab_Test.kicad_sym'
+
+    def _report(self, result, changes):
+        return generate_report(
+            {self.PATH: result},
+            symbol_names={self.PATH: ['Old1', 'Old2', 'NewPart', 'EditedPart']},
+            symbol_changes={self.PATH: changes},
+        )
+
+    def _rows(self, out):
+        return [l for l in out.splitlines() if l.startswith('| `')]
+
+    def test_only_added_and_modified_symbols_get_rows(self):
+        out = self._report(_ok(), SymbolChanges(
+            added=['NewPart'], modified=['EditedPart'], removed=['Dropped'],
+            changed=['NewPart', 'EditedPart']))
+        rows = self._rows(out)
+        assert [r.split('|')[1].strip() for r in rows] == ['`NewPart`', '`EditedPart`']
+        assert '| added |' in rows[0] and '| modified |' in rows[1]
+        assert '2 unchanged symbol(s) checked, all pass' in out
+        assert 'removed: `Dropped`' in out
+
+    def test_failing_unchanged_symbol_is_named(self):
+        out = self._report(
+            _fail("Symbol 'Old2': Validated property is missing or empty"),
+            SymbolChanges(added=['NewPart'], changed=['NewPart']))
+        assert 'failing: `Old2`' in out
+        assert '# Validation Report: FAIL' in out
+
+    def test_file_with_no_changed_symbols_has_no_rows(self):
+        out = self._report(_ok(), SymbolChanges(removed=['Dropped']))
+        assert self._rows(out) == []
+        assert '4 unchanged symbol(s) checked, all pass; removed: `Dropped`' in out
