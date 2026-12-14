@@ -135,7 +135,8 @@ jobs:
             body += `**Overall Status: ${statusText}**\n\n`;
             body += `| Check | Result |\n|-------|--------|\n`;
             body += `| Tests | ${testResult === 'success' ? ':white_check_mark: Passed' : ':x: Failed'} |\n`;
-            body += `| KLC Validation | ${klcResult === 'success' ? ':white_check_mark: Passed' : ':x: Failed'} |\n\n`;
+            // The "KLC Validation" job runs KLC, the lab validator and the KiCad load check.
+            body += `| KLC + lab rules + KiCad load | ${klcResult === 'success' ? ':white_check_mark: Passed' : ':x: Failed'} |\n\n`;
 
             if (klcDetails) {
               body += `<details>\n<summary>KLC Validation Details</summary>\n\n\`\`\`\n${klcDetails}\n\`\`\`\n\n</details>\n\n`;

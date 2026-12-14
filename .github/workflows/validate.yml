@@ -95,8 +95,11 @@ jobs:
           while IFS= read -r sym_file; do
             [ -z "$sym_file" ] && continue
             echo "::group::Checking $sym_file"
-            python /tmp/kicad-library-utils/klc-check/check_symbol.py "$sym_file" --exclude S3.1,S4.1,S4.2,S4.5,S5.1,S5.2,S6.2 2>&1 | tee -a klc-report.txt || EXIT_CODE=1
+            OUT=$(python /tmp/kicad-library-utils/klc-check/check_symbol.py "$sym_file" --exclude S3.1,S4.1,S4.2,S4.5,S5.1,S5.2,S6.2 --nocolor -v 2>&1) || EXIT_CODE=1
+            printf '%s\n' "$OUT" | tee -a klc-report.txt
             echo "::endgroup::"
+            # One annotation per violation, visible without expanding the group.
+            printf '%s\n' "$OUT" | python scripts/klc_annotate.py "$sym_file"
           done <<< "$SYM_FILES"
           exit $EXIT_CODE
 
@@ -109,8 +112,10 @@ jobs:
           while IFS= read -r fp_file; do
             [ -z "$fp_file" ] && continue
             echo "::group::Checking $fp_file"
-            python /tmp/kicad-library-utils/klc-check/check_footprint.py "$fp_file" -r F9.1 2>&1 | tee -a klc-report.txt || EXIT_CODE=1
+            OUT=$(python /tmp/kicad-library-utils/klc-check/check_footprint.py "$fp_file" -r F9.1 --nocolor -v 2>&1) || EXIT_CODE=1
+            printf '%s\n' "$OUT" | tee -a klc-report.txt
             echo "::endgroup::"
+            printf '%s\n' "$OUT" | python scripts/klc_annotate.py "$fp_file"
           done <<< "$FP_FILES"
           exit $EXIT_CODE
 
@@ -122,8 +127,12 @@ jobs:
           while IFS= read -r fp_file; do
             [ -z "$fp_file" ] && continue
             echo "::group::Checking $fp_file"
-            python /tmp/kicad-library-utils/klc-check/check_footprint.py "$fp_file" --exclude F9.1 2>&1 | tee -a klc-report.txt || echo "::warning::KLC warnings for $fp_file"
+            OUT=$(python /tmp/kicad-library-utils/klc-check/check_footprint.py "$fp_file" --exclude F9.1 --nocolor -v 2>&1) || true
+            printf '%s\n' "$OUT" | tee -a klc-report.txt
             echo "::endgroup::"
+            # F9.3 fires on every lab footprint: 3D models live under
+            # ${AHARONI_LAB_KICAD_LIB}, not KiCad's own model directory.
+            printf '%s\n' "$OUT" | python scripts/klc_annotate.py "$fp_file" --warning --ignore F9.3
           done <<< "$FP_FILES"
 
       - name: Upload KLC report
