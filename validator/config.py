@@ -22,6 +22,9 @@ class PropertyRule:
     """Validation rule for a single symbol property."""
     required: bool = True
     pattern: Optional[str] = None
+    # Required once the symbol's Validated property is "Yes": a part proven
+    # on a real board must say exactly which part was proven.
+    required_when_validated: bool = False
     _compiled: Optional[re.Pattern] = field(default=None, repr=False, compare=False)
 
     def __post_init__(self) -> None:
@@ -178,6 +181,7 @@ def load_rules(path: str | Path) -> LibraryRules:
         global_props[prop_name] = PropertyRule(
             required=prop_data.get("required", True),
             pattern=prop_data.get("pattern"),
+            required_when_validated=prop_data.get("required_when_validated", False),
         )
 
     # --- categories ---

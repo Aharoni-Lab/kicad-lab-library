@@ -187,6 +187,8 @@ def check_symbol_properties(
     Every property in ``rules.global_symbol_properties`` is checked:
     - If ``required`` is True, the property must exist and be non-empty
       (``~`` is treated as empty for any property).
+    - If ``required_when_validated`` is True, the same applies to symbols
+      whose ``Validated`` property is ``Yes``.
     - If ``pattern`` is set, the value must match the regex.
     """
     filepath = Path(filepath)
@@ -204,12 +206,19 @@ def check_symbol_properties(
         for prop_name, rule in rules.global_symbol_properties.items():
             value = sym.properties.get(prop_name)
 
-            if rule.required:
-                if value is None or value.strip() in ('', '~'):
-                    errors.append(
-                        f"Symbol '{sym.name}': {prop_name} property is missing or empty"
-                    )
-                    continue
+            empty = value is None or value.strip() in ('', '~')
+            if rule.required and empty:
+                errors.append(
+                    f"Symbol '{sym.name}': {prop_name} property is missing or empty"
+                )
+                continue
+            if (rule.required_when_validated and empty
+                    and sym.properties.get('Validated', '').strip() == 'Yes'):
+                errors.append(
+                    f"Symbol '{sym.name}': {prop_name} property is required once "
+                    f"Validated is Yes"
+                )
+                continue
 
             # Pattern check (only if value is present and non-empty)
             if rule.compiled_pattern is not None and value and value.strip() not in ('', '~'):
