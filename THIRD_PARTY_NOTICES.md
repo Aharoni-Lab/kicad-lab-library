@@ -327,3 +327,18 @@ KiCad Libraries License exception (<https://www.kicad.org/libraries/license/>).
 Modifications: added lab validation and provenance properties, repointed 3D
 model references to the AharoniLab libraries, and removed the upstream
 `KiLib_Generator` property. STEP geometry is unchanged.
+
+## Receiver breakout P0 library additions
+
+Source is the [KiCad official libraries](https://gitlab.com/kicad/libraries)
+distributed with KiCad 10.0.5. Copyright KiCad library contributors.
+[CC BY-SA 4.0 with KiCad library exception](https://www.kicad.org/libraries/license/).
+
+- Symbols from Interface_USB (TPS25810RVC), Power_Protection (TPD6E05U06RVZ),
+  Connector_Generic (Conn_02x08_Odd_Even) and Mechanical (MountingHole).
+- Footprints and corresponding STEP files from Package_DFN_QFN (Texas
+  RVC0020A), Connector_PinHeader_2.54mm (2×08 vertical), TerminalBlock_Phoenix
+  (MKDS-1,5-2-5.08) and Capacitor_SMD (CP_Elec_8x10.5).
+
+The symbols and footprints use lab library paths and metadata. The mounting
+hole BOM setting is controlled per instance. STEP files are unchanged.
