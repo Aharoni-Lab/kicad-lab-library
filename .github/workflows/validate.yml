@@ -10,6 +10,7 @@ on:
       - 'scripts/**'
       - 'validator/**'
       - 'library_rules.yaml'
+      - 'pyproject.toml'
       - 'tests/**'
       - '.github/**'
       - 'docs/**'
@@ -142,6 +143,17 @@ jobs:
       - name: Run lab-specific validation
         if: always()
         run: python -m validator --all --check-tables --check-footprints --check-generated-tables
+
+      # The lab validator and KLC don't parse files the way KiCad does; twice a
+      # file passed both while KiCad refused it and the whole library vanished
+      # from KiCad. Plot every library with kicad-cli and require every
+      # symbol and footprint to come out. Runs on all files, in this required
+      # job, so it gates merges.
+      - name: Check KiCad 10 loads every library
+        if: always()
+        run: |
+          python scripts/check_kicad_load.py \
+            --kicad-cli "docker run --rm -e HOME=/tmp -v $PWD:/repo -w /repo kicad/kicad:10.0 kicad-cli"
 
   # This job only *produces* the report and renders (as artifacts). The
   # gh-pages deploy and PR comment happen in pr-report-comment.yml, which
