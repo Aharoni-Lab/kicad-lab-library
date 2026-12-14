@@ -194,7 +194,7 @@
 		(uuid "de697ca6-6842-4ef4-aad7-18172b2f58b3")
 	)
 	(embedded_fonts no)
-	(model "${AHARONI_LAB_KICAD_LIB}/3dmodels/AharoniLab_Inductor_SMD.3dshapes/LQW21FT1R0M0HL.stp"
+	(model "${AHARONI_LAB_KICAD_LIB}/3dmodels/AharoniLab_Inductor_SMD.3dshapes/L_0805_2012Metric.step"
 		(offset
 			(xyz 0 0 0)
 		)
