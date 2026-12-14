@@ -41,6 +41,26 @@ class TestExitCodes:
         assert rc == 1
         assert 'FAIL' in out
 
+    def test_symbol_after_stray_paren_is_not_silently_dropped(self, tmp_repo, monkeypatch, capsys):
+        """A stray ')' used to end the library early: the symbols after it
+        vanished from validation and the run passed."""
+        bad_props = dict(GOOD_SYMBOL_PROPS)
+        del bad_props['Validated']
+        lib = make_symbol_lib(make_symbol('GoodPart', GOOD_SYMBOL_PROPS)).rstrip()
+        bad = make_symbol('BadPart', bad_props).rstrip()
+        # Close the library, add a stray ')', then a symbol missing its own ')':
+        # the parenthesis counts still balance.
+        lib = lib + ') ' + bad[:-1]
+        (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text(lib)
+        monkeypatch.chdir(tmp_repo)
+        assert main(['--all']) == 1
+        assert 'FAIL' in capsys.readouterr().out
+
+    def test_footprint_saved_as_symbol_library_fails(self, tmp_repo, monkeypatch, capsys):
+        (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text('(footprint "X" (layer "F.Cu"))')
+        monkeypatch.chdir(tmp_repo)
+        assert main(['--all']) == 1
+
     def test_duplicate_symbols_fail_check_all(self, tmp_repo, monkeypatch, capsys):
         lib = make_symbol_lib(make_symbol('GoodPart', GOOD_SYMBOL_PROPS))
         (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text(lib)
@@ -103,3 +123,27 @@ class TestFootprintFiles:
         out = capsys.readouterr().out
         assert rc == 1
         assert 'no pads' in out
+
+
+class TestReportAgainstBase:
+    def test_report_lists_only_symbols_changed_since_base(self, tmp_repo, monkeypatch, capsys):
+        import subprocess
+
+        def git(*args):
+            subprocess.run(['git', *args], cwd=tmp_repo, check=True, capture_output=True)
+        git('init', '-q')
+        git('config', 'user.email', 'test@example.com')
+        git('config', 'user.name', 'Test')
+        git('add', '.')
+        git('commit', '-q', '-m', 'base')
+        lib = tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym'
+        lib.write_text(make_symbol_lib(
+            make_symbol('GoodPart', GOOD_SYMBOL_PROPS),
+            make_symbol('NewPart', dict(GOOD_SYMBOL_PROPS, Value='NewPart')),
+        ))
+        monkeypatch.chdir(tmp_repo)
+        main(['--report', '--base', 'HEAD', str(lib)])
+        out = capsys.readouterr().out
+        rows = [l for l in out.splitlines() if l.startswith('| `')]
+        assert len(rows) == 1 and '`NewPart`' in rows[0] and 'added' in rows[0]
+        assert '1 unchanged symbol(s) checked, all pass' in out

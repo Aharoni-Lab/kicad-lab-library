@@ -256,3 +256,74 @@ Source: KiCad official footprint library `MountingHole` (KiCad 10.0.5). The `Mou
 License: Creative Commons Attribution-ShareAlike 4.0 International, with the KiCad library design exception.
 
 Modifications: replaced the `KiLib_Generator` property with `Validated`, `Contributor` and `Source` properties.
+
+## KiCad Official Libraries (chip passives, pin headers, solder jumpers)
+
+Included material:
+
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0201_0603Metric_L.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0201_0603Metric_N.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0402_1005Metric_L.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0402_1005Metric_N.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0603_1608Metric_L.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0603_1608Metric_N.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0805_2012Metric_L.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_0805_2012Metric_N.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_1206_3216Metric_N.kicad_mod`
+- `footprints/AharoniLab_Capacitor_SMD.pretty/C_1210_3225Metric_N.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/PinHeader_1x02_P2.54mm_Vertical.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/PinHeader_1x03_P2.54mm_Vertical.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/PinHeader_1x04_P2.54mm_Vertical.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/PinHeader_1x06_P2.54mm_Vertical.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm.kicad_mod`
+- `footprints/AharoniLab_Connector.pretty/SolderJumper-3_P1.3mm_Open_RoundedPad1.0x1.5mm.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0201_0603Metric_L.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0201_0603Metric_N.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0402_1005Metric_L.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0402_1005Metric_N.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0603_1608Metric_L.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0603_1608Metric_N.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0805_2012Metric_L.kicad_mod`
+- `footprints/AharoniLab_Inductor_SMD.pretty/L_0805_2012Metric_N.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0201_0603Metric_L.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0201_0603Metric_N.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0402_1005Metric_L.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0402_1005Metric_N.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0603_1608Metric_L.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0603_1608Metric_N.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0805_2012Metric_L.kicad_mod`
+- `footprints/AharoniLab_Resistor_SMD.pretty/R_0805_2012Metric_N.kicad_mod`
+
+These footprints come from KiCad's `Capacitor_SMD`, `Inductor_SMD`, `Resistor_SMD`,
+`Connector_PinHeader_2.54mm` and `Jumper` libraries. The `_N` and `_L`
+variants are the lab's nominal and least density-level versions of the
+corresponding KiCad chip footprints.
+
+STEP models from the matching KiCad `.3dshapes` libraries, with SHA-256 of
+each file after removing carriage returns:
+`C_0201_0603Metric.step` `453afba1c6e8ad718c79c3b370606cdf345221d24ac8202778236e8b3bfb19c7`,
+`C_0402_1005Metric.step` `03e44c4b2b727b8d4b6b1fd598cbd12dd5e614f1dfeefa96a92a07e3a3b312a2`,
+`C_0603_1608Metric.step` `4857b3dc717675bf1fb22edda622ac3b3ae03cf44d81eefaf3fa3ba3a86d84c1`,
+`C_0805_2012Metric.step` `9a669c1a2f1ea25b88b401acef6efeaa80a067bd7da9db6993de719a7fbe155c`,
+`C_1206_3216Metric.step` `11e948c72c90e2b6322436b72745f40ff4e8ba0da64fb2a0df943dfa61e89c1a`,
+`C_1210_3225Metric.step` `f8510481c5044113cf49b0fa6dd54ddab9224508bd6808e1afab8ef0cefdefc9`,
+`PinHeader_1x02_P2.54mm_Vertical.step` `ea4d0799007ebdd3945072bf255d673d2fe87eb05fda85fd8d7993ad9397da41`,
+`PinHeader_1x03_P2.54mm_Vertical.step` `b91b4ac5acf1a0d28a676703db972d17b8f11ef26a85b58d60786a69246b921b`,
+`PinHeader_1x04_P2.54mm_Vertical.step` `a74079b8d06bda78847623b39ee1855ffd1d9a8c1e896b349e4f1dc2056d44d9`,
+`PinHeader_1x06_P2.54mm_Vertical.step` `d6113af109a14a67c50dcefd1cfc7b43b59b59afa85d808b2319e2452da91318`,
+`L_0201_0603Metric.step` `303a886d7d6d526df33deb11f533d5e25b0f1acdadadb70657d7df635d21352e`,
+`L_0402_1005Metric.step` `8bf2ae2bbd9d8b716db21d8d7fb903fac5ba2696150c3ec2e35bcea17b208ff2`,
+`L_0603_1608Metric.step` `b0136ad7160588d2f5dac8c85da84a35646db656b5bc54bbb873b6b548eedbb3`,
+`L_0805_2012Metric.step` `751a8ae26d20698bfe8303aa2fc7ec986a8b9a7154699b94bf2a13d4ad401425`,
+`R_0201_0603Metric.step` `33893da67f0e1d523ba6096fc78c9fb67e7770efb072fcf51f480f9365706a1d`,
+`R_0402_1005Metric.step` `91507e5af4251cb4ef38e04889c9b98da29904432bd83786bba13ae9b605eacb`,
+`R_0603_1608Metric.step` `1875571c326d0d9e96f36b4efeb8094068ef7619f0a449c781caf0b49c2e5861`,
+`R_0805_2012Metric.step` `ded342cdb394fb45395227beaaa75cc390613cf2581b29cd6d22c12abd6103b2`.
+
+Source: KiCad official libraries (<https://gitlab.com/kicad/libraries>).
+License: Creative Commons Attribution-ShareAlike 4.0 International, with the
+KiCad Libraries License exception (<https://www.kicad.org/libraries/license/>).
+
+Modifications: added lab validation and provenance properties, repointed 3D
+model references to the AharoniLab libraries, and removed the upstream
+`KiLib_Generator` property. STEP geometry is unchanged.

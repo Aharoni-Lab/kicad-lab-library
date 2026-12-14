@@ -1,7 +1,6 @@
 version: "1.0"
 
 library:
-  prefix: "AharoniLab_"
   env_var: "AHARONI_LAB_KICAD_LIB"
 
 # Global required properties for ALL symbols
@@ -99,10 +98,6 @@ categories:
     pins: { min: 2, max: 4 }
 
 # Footprint validation
-footprint_required_layers:
-  - "F.Cu"
-  - "F.CrtYd"
-  - "F.Fab"
 
 global_footprint_properties:
   Reference:

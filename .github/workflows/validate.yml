@@ -10,6 +10,7 @@ on:
       - 'scripts/**'
       - 'validator/**'
       - 'library_rules.yaml'
+      - 'pyproject.toml'
       - 'tests/**'
       - '.github/**'
       - 'docs/**'
@@ -143,6 +144,17 @@ jobs:
         if: always()
         run: python -m validator --all --check-tables --check-footprints --check-generated-tables
 
+      # The lab validator and KLC don't parse files the way KiCad does; twice a
+      # file passed both while KiCad refused it and the whole library vanished
+      # from KiCad. Plot every library with kicad-cli and require every
+      # symbol and footprint to come out. Runs on all files, in this required
+      # job, so it gates merges.
+      - name: Check KiCad 10 loads every library
+        if: always()
+        run: |
+          python scripts/check_kicad_load.py \
+            --kicad-cli "docker run --rm -e HOME=/tmp -v $PWD:/repo -w /repo kicad/kicad:10.0 kicad-cli"
+
   # This job only *produces* the report and renders (as artifacts). The
   # gh-pages deploy and PR comment happen in pr-report-comment.yml, which
   # runs in the base-repo context via workflow_run — the only way to get a
@@ -268,6 +280,9 @@ jobs:
         env:
           SYM_FILES: ${{ steps.changes.outputs.sym_files }}
           FP_FILES: ${{ steps.changes.outputs.fp_files }}
+          # The checkout is the PR merged into this base, so the diff against
+          # it is exactly what the PR changes; the report lists only those symbols.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           SYM_ARGS=""
           FP_ARGS=""
@@ -291,7 +306,7 @@ jobs:
           if [ "${{ steps.renders.outputs.has_renders }}" = "true" ]; then
             RENDER_ARGS="--renders-url ${{ steps.renders.outputs.base_url }} --renders-dir renders"
           fi
-          python -m validator --report $SYM_ARGS $FP_ARGS $RENDER_ARGS > report.md || true
+          python -m validator --report --base "$BASE_SHA" $SYM_ARGS $FP_ARGS $RENDER_ARGS > report.md || true
           cat report.md
 
       - name: Upload validation report

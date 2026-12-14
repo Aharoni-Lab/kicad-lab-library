@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Set
 
 from validator.checks import ENV_VAR_PLACEHOLDER, CheckResult
 from validator.config import LibraryRules
-from validator.sexpr import extract_properties, parse_sexpr
+from validator.sexpr import extract_properties, parse_kicad_file
 
 
 # ---------------------------------------------------------------------------
@@ -34,8 +34,29 @@ class FootprintInfo:
 # Parser
 # ---------------------------------------------------------------------------
 
-def _collect_layers(node: list) -> Set[str]:
-    """Recursively collect all layer references from a footprint S-expression."""
+# Footprint items whose layers count for the layer rules. The footprint's own
+# ``(layer "F.Cu")`` header says which side it is placed on, not what it
+# draws, so it is left out: otherwise an SMD footprint whose pads are all on
+# B.Cu satisfied the F.Cu rule. Property texts (Reference, Value) do count, so
+# a Value text on F.Fab still satisfies F.Fab; five lab footprints have no
+# other fab drawing.
+_DRAWN_ITEMS = {
+    'pad', 'zone', 'fp_line', 'fp_rect', 'fp_circle', 'fp_arc', 'fp_poly',
+    'fp_curve', 'fp_text', 'fp_text_box', 'dimension', 'image', 'property',
+}
+
+
+def _collect_layers(tree: list) -> Set[str]:
+    """Layers that the footprint's pads, zones, graphics and texts use."""
+    layers: Set[str] = set()
+    for child in tree:
+        if isinstance(child, list) and child and child[0] in _DRAWN_ITEMS:
+            layers.update(_item_layers(child))
+    return layers
+
+
+def _item_layers(node: list) -> Set[str]:
+    """Recursively collect layer references inside one drawn item."""
     layers: Set[str] = set()
     for child in node:
         if isinstance(child, list) and len(child) >= 2:
@@ -52,8 +73,7 @@ def _collect_layers(node: list) -> Set[str]:
                             layers.add('F' + item[1:])
                             layers.add('B' + item[1:])
             else:
-                # Recurse
-                layers.update(_collect_layers(child))
+                layers.update(_item_layers(child))
     return layers
 
 
@@ -93,7 +113,7 @@ def parse_kicad_mod(filepath: str | Path) -> FootprintInfo:
     """
     filepath = Path(filepath)
     text = filepath.read_text(encoding='utf-8')
-    tree = parse_sexpr(text)
+    tree = parse_kicad_file(text, 'footprint')
 
     # tree: ['footprint', name, ...]
     name = tree[1] if len(tree) >= 2 else ""
@@ -126,8 +146,8 @@ def check_footprint_layers(
 ) -> CheckResult:
     """Check that a footprint uses all required layers.
 
-    Uses attribute-aware ``footprint_layer_rules`` when available,
-    falling back to the flat ``footprint_required_layers`` list.
+    Requires the ``footprint_layer_rules`` common layers, plus the smd or
+    through_hole layers for footprints with that attribute.
     """
     filepath = Path(filepath)
     errors: List[str] = []
@@ -139,7 +159,6 @@ def check_footprint_layers(
             return CheckResult(errors=[f"Failed to parse footprint: {exc}"])
 
     if rules.footprint_layer_rules is not None:
-        # Attribute-aware checking
         required: List[str] = list(rules.footprint_layer_rules.common)
         if info.attribute == 'smd':
             required.extend(rules.footprint_layer_rules.smd)
@@ -149,13 +168,6 @@ def check_footprint_layers(
             if layer not in info.layers:
                 errors.append(
                     f"Footprint '{info.name}': missing required layer '{layer}'"
-                )
-    else:
-        # Fallback to flat list
-        for required_layer in rules.footprint_required_layers:
-            if required_layer not in info.layers:
-                errors.append(
-                    f"Footprint '{info.name}': missing required layer '{required_layer}'"
                 )
 
     return CheckResult(errors=errors)

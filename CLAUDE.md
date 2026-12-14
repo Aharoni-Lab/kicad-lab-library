@@ -19,8 +19,10 @@ validator/                # Python package: validation engine
   footprint_checks.py     # Footprint-specific checks (layers, pads)
   lib_table.py            # Library table parsing and serialization
   report.py               # Markdown report generation
+  changes.py              # Which symbols a change added/modified/removed (git base vs working tree)
   table_gen.py            # Library table auto-generation and verification
 scripts/install.py        # One-command install for lab members
+scripts/check_kicad_load.py # CI gate: kicad-cli must load every symbol and footprint
 library_rules.yaml        # YAML-driven validation rules
 tests/                    # pytest test suite
 sym-lib-table             # KiCad symbol library table
@@ -49,9 +51,11 @@ pytest tests/ -v
 python -m validator --all --check-tables --check-footprints   # Check everything
 python -m validator --report --all --check-footprints          # Full Markdown report
 python -m validator --report sym.kicad_sym --footprint-files fp.kicad_mod  # Report on specific files
+python -m validator --report --base origin/main sym.kicad_sym           # Report rows only for symbols changed since a revision (CI uses the PR base)
 python -m validator symbols/AharoniLab_Passive.kicad_sym       # Single symbol file
 python -m validator --check-generated-tables                   # Verify tables match auto-generated
 python -m validator --generate-tables                          # Write auto-generated tables to disk
+KICAD_CLI=/path/to/kicad-cli python scripts/check_kicad_load.py # Confirm KiCad 10 itself loads every library
 ```
 
 ## Adding Components

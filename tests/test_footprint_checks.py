@@ -229,6 +229,36 @@ class TestAttributeAwareLayers:
         result = check_footprint_layers(fp_file, rules)
         assert result.passed
 
+    def test_header_layer_does_not_count_as_front_copper(self, tmp_path, rules):
+        """The footprint's own (layer "F.Cu") header only says which side it
+        sits on; an SMD footprint whose pads are all on B.Cu must fail."""
+        fp_file = tmp_path / "smd_back.kicad_mod"
+        fp_file.write_text(
+            '(footprint "SMDBack"'
+            '  (attr smd)'
+            '  (layer "F.Cu")'
+            '  (fp_line (start 0 0) (end 1 1) (layer "F.CrtYd"))'
+            '  (fp_line (start 0 0) (end 1 1) (layer "F.Fab"))'
+            '  (pad "1" smd rect (at 0 0) (size 1 1) (layers "B.Cu"))'
+            ')'
+        )
+        result = check_footprint_layers(fp_file, rules)
+        assert not result.passed
+        assert any("F.Cu" in e for e in result.errors)
+
+    def test_fab_text_property_satisfies_fab(self, tmp_path, rules):
+        fp_file = tmp_path / "fab_text.kicad_mod"
+        fp_file.write_text(
+            '(footprint "FabText"'
+            '  (attr smd)'
+            '  (layer "F.Cu")'
+            '  (property "Value" "X" (at 0 0 0) (layer "F.Fab"))'
+            '  (fp_line (start 0 0) (end 1 1) (layer "F.CrtYd"))'
+            '  (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))'
+            ')'
+        )
+        assert check_footprint_layers(fp_file, rules).passed
+
     def test_through_hole_needs_back_copper(self, tmp_path, rules):
         fp_file = tmp_path / "th.kicad_mod"
         fp_file.write_text(
@@ -270,23 +300,6 @@ class TestAttributeAwareLayers:
         )
         result = check_footprint_layers(fp_file, rules)
         assert result.passed
-
-    def test_fallback_to_flat_list(self, tmp_path):
-        from validator.config import LibraryRules
-        rules_no_layer_rules = LibraryRules(
-            footprint_required_layers=["F.Cu", "F.CrtYd"],
-        )
-        fp_file = tmp_path / "fb.kicad_mod"
-        fp_file.write_text(
-            '(footprint "FB"'
-            '  (layer "F.Cu")'
-            '  (fp_line (start 0 0) (end 1 1) (layer "F.CrtYd"))'
-            '  (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))'
-            ')'
-        )
-        result = check_footprint_layers(fp_file, rules_no_layer_rules)
-        assert result.passed
-
 
 class TestFootprintModels:
     """3D model references must use ${AHARONI_LAB_KICAD_LIB} and exist on disk."""

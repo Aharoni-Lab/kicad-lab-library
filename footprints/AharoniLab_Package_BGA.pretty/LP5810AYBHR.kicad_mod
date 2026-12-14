@@ -252,15 +252,4 @@
 		(uuid "63e2d9c5-9b3a-40c1-ae1f-a077b18de94f")
 	)
 	(embedded_fonts no)
-	(model "${AHARONI_LAB_KICAD_LIB}/3dmodels/AharoniLab_Package_BGA.3dshapes/LP5810AYBHR.stp"
-		(offset
-			(xyz 0 0 0)
-		)
-		(scale
-			(xyz 1 1 1)
-		)
-		(rotate
-			(xyz 0 0 0)
-		)
-	)
 )
