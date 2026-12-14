@@ -55,6 +55,24 @@
 				(hide yes)
 			)
 		)
+		(property "Manufacturer" "Example Corp"
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "TR-0001"
+			(at 0 0 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 		(property "Validated" "Yes"
 			(at 0 0 0)
 			(effects

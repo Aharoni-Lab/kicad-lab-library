@@ -542,3 +542,36 @@ class TestNoFalseChildExclusion:
         )
         names = [s.name for s in parse_kicad_sym(sym_file)]
         assert names == ["R", "R_0402"]
+
+
+class TestRequiredWhenValidated:
+    """Manufacturer and MPN are optional, but required once Validated is Yes."""
+
+    def _check(self, tmp_path, rules, props):
+        from conftest import make_symbol, make_symbol_lib
+        path = tmp_path / "AharoniLab_Test.kicad_sym"
+        path.write_text(make_symbol_lib(make_symbol("Part", props)))
+        return check_symbol_properties(path, rules)
+
+    def _props(self, **extra):
+        from conftest import GOOD_SYMBOL_PROPS
+        props = dict(GOOD_SYMBOL_PROPS, Description="Test part", ki_keywords="test")
+        props.update(extra)
+        return props
+
+    def test_unvalidated_symbol_needs_no_mpn(self, tmp_path, rules):
+        props = self._props(Validated="No")
+        props.pop("MPN", None)
+        props.pop("Manufacturer", None)
+        assert self._check(tmp_path, rules, props).passed
+
+    def test_validated_symbol_without_mpn_fails(self, tmp_path, rules):
+        props = self._props(Validated="Yes", Manufacturer="Example Corp")
+        props.pop("MPN", None)
+        result = self._check(tmp_path, rules, props)
+        assert any("MPN property is required once Validated is Yes" in e for e in result.errors)
+        assert not any("Manufacturer" in e for e in result.errors)
+
+    def test_validated_symbol_with_both_passes(self, tmp_path, rules):
+        props = self._props(Validated="Yes", Manufacturer="Example Corp", MPN="TR-0001")
+        assert self._check(tmp_path, rules, props).passed
