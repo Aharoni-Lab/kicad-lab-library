@@ -7,10 +7,12 @@
 # the bot comment at all.
 #
 # SECURITY: everything downloaded from the triggering run (report.md,
-# klc-report.txt, renders) is fork-controlled data. It is only ever embedded
-# as comment text or deployed as static files — never executed, and no
-# fork code is checked out. The PR number is derived from the run's head SHA,
-# never from artifact contents.
+# klc-report.txt, renders) is fork-controlled data: a fork PR runs its own
+# copy of validate.yml. No fork code is checked out or run here, and the PR
+# number comes from the run's head SHA, never from artifact contents.
+# Report text is posted as comment text. Renders are deployed to GitHub Pages
+# only for same-repository PRs, because a browser runs whatever HTML or SVG
+# script is served from the lab's domain.
 name: PR Report Comment
 
 on:
@@ -73,8 +75,13 @@ jobs:
             echo "has_renders=false" >> $GITHUB_OUTPUT
           fi
 
+      # Fork PRs run their own copy of validate.yml, so their artifacts can
+      # hold any HTML or script. Publishing that on the lab's own domain would
+      # let a fork serve pages there, so only same-repository PRs get renders.
       - name: Deploy renders to GitHub Pages
-        if: steps.pr.outputs.number != '' && steps.renders.outputs.has_renders == 'true'
+        if: >-
+          steps.pr.outputs.number != '' && steps.renders.outputs.has_renders == 'true'
+          && github.event.workflow_run.head_repository.full_name == github.repository
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
