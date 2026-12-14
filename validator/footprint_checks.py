@@ -146,8 +146,8 @@ def check_footprint_layers(
 ) -> CheckResult:
     """Check that a footprint uses all required layers.
 
-    Uses attribute-aware ``footprint_layer_rules`` when available,
-    falling back to the flat ``footprint_required_layers`` list.
+    Requires the ``footprint_layer_rules`` common layers, plus the smd or
+    through_hole layers for footprints with that attribute.
     """
     filepath = Path(filepath)
     errors: List[str] = []
@@ -159,7 +159,6 @@ def check_footprint_layers(
             return CheckResult(errors=[f"Failed to parse footprint: {exc}"])
 
     if rules.footprint_layer_rules is not None:
-        # Attribute-aware checking
         required: List[str] = list(rules.footprint_layer_rules.common)
         if info.attribute == 'smd':
             required.extend(rules.footprint_layer_rules.smd)
@@ -169,13 +168,6 @@ def check_footprint_layers(
             if layer not in info.layers:
                 errors.append(
                     f"Footprint '{info.name}': missing required layer '{layer}'"
-                )
-    else:
-        # Fallback to flat list
-        for required_layer in rules.footprint_required_layers:
-            if required_layer not in info.layers:
-                errors.append(
-                    f"Footprint '{info.name}': missing required layer '{required_layer}'"
                 )
 
     return CheckResult(errors=errors)
