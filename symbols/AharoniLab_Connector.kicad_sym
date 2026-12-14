@@ -8194,7 +8194,7 @@
 					(type background)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -12.7 10.16 0)
 				(length 2.54)
 				(name "GND"
@@ -8212,7 +8212,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -12.7 7.62 0)
 				(length 2.54)
 				(name "VBUS"
@@ -8302,7 +8302,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -12.7 -5.08 0)
 				(length 2.54)
 				(name "VBUS"
@@ -8320,7 +8320,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at -12.7 -7.62 0)
 				(length 2.54)
 				(name "GND"
@@ -8338,7 +8338,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 12.7 10.16 180)
 				(length 2.54)
 				(name "GND"
@@ -8356,7 +8356,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 12.7 7.62 180)
 				(length 2.54)
 				(name "VBUS"
@@ -8446,7 +8446,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 12.7 -5.08 180)
 				(length 2.54)
 				(name "VBUS"
@@ -8464,7 +8464,7 @@
 					)
 				)
 			)
-			(pin passive line
+			(pin power_in line
 				(at 12.7 -7.62 180)
 				(length 2.54)
 				(name "GND"

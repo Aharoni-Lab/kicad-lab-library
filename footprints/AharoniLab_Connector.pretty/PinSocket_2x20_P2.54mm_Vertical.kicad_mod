@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "Through hole straight socket strip, 2x20, 2.54mm pitch, double rows (from Kicad 4.0.7), script generated")
+	(descr "Through hole straight socket strip, 2x20, 2.54mm pitch, double rows (from Kicad 4.0.7), script generated, dimensional reference https://www.samtec.com/products/ssw")
 	(tags "Through hole socket strip THT 2x20 2.54mm double row")
 	(property "Reference" "REF**"
 		(at -1.27 -2.77 0)
