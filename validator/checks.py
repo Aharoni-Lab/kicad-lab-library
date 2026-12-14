@@ -7,7 +7,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from validator.config import LibraryRules
 from validator.lib_table import LibTableEntry, parse_lib_table
@@ -24,6 +24,7 @@ class SymbolInfo:
     name: str
     properties: Dict[str, str]
     pin_count: int = 0
+    pin_numbers: Set[str] = field(default_factory=set)
     in_bom: Optional[bool] = None
     on_board: Optional[bool] = None
     extends: Optional[str] = None
@@ -40,6 +41,42 @@ def _count_pins(sexpr_node: list) -> int:
             elif child[0] == 'symbol':
                 count += _count_pins(child)
     return count
+
+
+def expand_pin_number(number: str) -> List[str]:
+    """Pad numbers one pin stands for.
+
+    KiCad 10 lets one pin carry a stack of pads: ``[1,14]`` or
+    ``[1,2,11,36-53]``. Numeric ranges are expanded; anything else is
+    taken literally.
+    """
+    number = number.strip()
+    if not (number.startswith('[') and number.endswith(']')):
+        return [number] if number else []
+    out: List[str] = []
+    for part in number[1:-1].split(','):
+        part = part.strip()
+        lo, sep, hi = part.partition('-')
+        if sep and lo.isdigit() and hi.isdigit() and int(lo) <= int(hi):
+            out.extend(str(n) for n in range(int(lo), int(hi) + 1))
+        elif part:
+            out.append(part)
+    return out
+
+
+def _pin_numbers(sexpr_node: list) -> Set[str]:
+    """Pad numbers named by the pins of a symbol and all its unit sub-symbols."""
+    numbers: Set[str] = set()
+    for child in sexpr_node:
+        if not (isinstance(child, list) and child):
+            continue
+        if child[0] == 'pin':
+            for item in child:
+                if isinstance(item, list) and len(item) >= 2 and item[0] == 'number':
+                    numbers.update(expand_pin_number(item[1]))
+        elif child[0] == 'symbol':
+            numbers |= _pin_numbers(child)
+    return numbers
 
 
 def _extract_flags(node: list) -> Dict[str, bool]:
@@ -86,6 +123,7 @@ def parse_kicad_sym(filepath: str | Path) -> List[SymbolInfo]:
             name=node[1],
             properties=extract_properties(node),
             pin_count=_count_pins(node),
+            pin_numbers=_pin_numbers(node),
             in_bom=flags.get('in_bom'),
             on_board=flags.get('on_board'),
             extends=_extract_extends(node),
@@ -111,6 +149,7 @@ def parse_kicad_sym(filepath: str | Path) -> List[SymbolInfo]:
                 f"(parent must be defined in the same file)"
             )
         sym.pin_count = parent.pin_count
+        sym.pin_numbers = set(parent.pin_numbers)
         if sym.in_bom is None:
             sym.in_bom = parent.in_bom
         if sym.on_board is None:
@@ -478,14 +517,17 @@ def check_pin_pad_cross_validation(
     *,
     symbols: Optional[List[SymbolInfo]] = None,
 ) -> CheckResult:
-    """Cross-validate symbol pin counts against footprint pad counts.
+    """Check that every symbol pin lands on a pad of its footprint.
 
-    For each symbol whose Footprint property points to an existing ``.kicad_mod``,
-    check that the symbol does not have *more* pins than the footprint has
-    electrical pads.  Footprints may have extra pads (NC, mounting, duplicate
-    power/ground) so ``pins <= pads`` is the invariant.
+    For each symbol whose Footprint property points to an existing
+    ``.kicad_mod``, every pin number (stacked pins expanded) must be the
+    number of some electrical pad. Footprints may have pads no pin uses
+    (NC, mounting, thermal), so extra pads are fine. Comparing numbers
+    rather than counts catches a pin numbered 9 on an 8-pad footprint,
+    which a count can hide behind a numberless paste pad or a repeated
+    ground pad.
     """
-    from validator.footprint_checks import parse_kicad_mod, _get_electrical_pad_count
+    from validator.footprint_checks import parse_kicad_mod
 
     filepath = Path(filepath)
     repo_root = Path(repo_root)
@@ -501,7 +543,7 @@ def check_pin_pad_cross_validation(
 
     for sym in symbols:
         fp = sym.properties.get('Footprint', '')
-        if not fp or ':' not in fp:
+        if not fp or ':' not in fp or not sym.pin_numbers:
             continue
 
         fp_path = _resolve_footprint_path(fp, repo_root)
@@ -511,16 +553,18 @@ def check_pin_pad_cross_validation(
         try:
             fp_info = parse_kicad_mod(fp_path)
         except Exception:
-            continue
+            continue  # Parse errors are reported by the footprint checks
 
-        electrical_pads = _get_electrical_pad_count(fp_info)
-        if electrical_pads == 0:
-            continue  # No electrical pads to compare
-
-        if sym.pin_count > electrical_pads:
+        pads = {
+            num for num, kind in zip(fp_info.pad_numbers, fp_info.pad_types)
+            if num and kind != 'np_thru_hole'
+        }
+        missing = sym.pin_numbers - pads
+        if missing:
+            shown = ", ".join(sorted(missing, key=lambda n: (len(n), n)))
             errors.append(
-                f"Symbol '{sym.name}': has {sym.pin_count} pins but footprint "
-                f"'{fp}' has only {electrical_pads} electrical pads"
+                f"Symbol '{sym.name}': pin number(s) {shown} have no pad in "
+                f"footprint '{fp}'"
             )
 
     return CheckResult(errors=errors)
