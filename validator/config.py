@@ -87,11 +87,9 @@ class FootprintLayerRules:
 @dataclass
 class LibraryRules:
     """Top-level configuration loaded from library_rules.yaml."""
-    prefix: str = "AharoniLab_"
     env_var: str = "AHARONI_LAB_KICAD_LIB"
     global_symbol_properties: Dict[str, PropertyRule] = field(default_factory=dict)
     categories: Dict[str, Category] = field(default_factory=dict)
-    footprint_required_layers: List[str] = field(default_factory=list)
     naming: Optional[NamingRules] = None
     symbol_flags: Optional[SymbolFlagRules] = None
     global_footprint_properties: Dict[str, PropertyRule] = field(default_factory=dict)
@@ -166,7 +164,6 @@ def load_rules(path: str | Path) -> LibraryRules:
 
     # --- library section ---
     lib_section = raw.get("library", {})
-    prefix = lib_section.get("prefix", "AharoniLab_")
     env_var = lib_section.get("env_var", "AHARONI_LAB_KICAD_LIB")
 
     # --- global_symbol_properties (required) ---
@@ -189,9 +186,6 @@ def load_rules(path: str | Path) -> LibraryRules:
         if cat_data is None:
             cat_data = {}
         categories[cat_name] = _parse_category(cat_data)
-
-    # --- footprint_required_layers ---
-    fp_layers: List[str] = raw.get("footprint_required_layers", [])
 
     # --- naming ---
     naming = None
@@ -237,11 +231,9 @@ def load_rules(path: str | Path) -> LibraryRules:
     allow_duplicate_pads: List[str] = raw.get("allow_duplicate_pads", [])
 
     return LibraryRules(
-        prefix=prefix,
         env_var=env_var,
         global_symbol_properties=global_props,
         categories=categories,
-        footprint_required_layers=fp_layers,
         naming=naming,
         symbol_flags=symbol_flags,
         global_footprint_properties=global_fp_props,

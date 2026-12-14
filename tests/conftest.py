@@ -114,7 +114,6 @@ def make_symbol_lib(*symbols: str) -> str:
 
 MINIMAL_RULES_YAML = """\
 library:
-  prefix: "AharoniLab_"
   env_var: "AHARONI_LAB_KICAD_LIB"
 
 global_symbol_properties:
