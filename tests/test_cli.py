@@ -103,3 +103,27 @@ class TestFootprintFiles:
         out = capsys.readouterr().out
         assert rc == 1
         assert 'no pads' in out
+
+
+class TestReportAgainstBase:
+    def test_report_lists_only_symbols_changed_since_base(self, tmp_repo, monkeypatch, capsys):
+        import subprocess
+
+        def git(*args):
+            subprocess.run(['git', *args], cwd=tmp_repo, check=True, capture_output=True)
+        git('init', '-q')
+        git('config', 'user.email', 'test@example.com')
+        git('config', 'user.name', 'Test')
+        git('add', '.')
+        git('commit', '-q', '-m', 'base')
+        lib = tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym'
+        lib.write_text(make_symbol_lib(
+            make_symbol('GoodPart', GOOD_SYMBOL_PROPS),
+            make_symbol('NewPart', dict(GOOD_SYMBOL_PROPS, Value='NewPart')),
+        ))
+        monkeypatch.chdir(tmp_repo)
+        main(['--report', '--base', 'HEAD', str(lib)])
+        out = capsys.readouterr().out
+        rows = [l for l in out.splitlines() if l.startswith('| `')]
+        assert len(rows) == 1 and '`NewPart`' in rows[0] and 'added' in rows[0]
+        assert '1 unchanged symbol(s) checked, all pass' in out

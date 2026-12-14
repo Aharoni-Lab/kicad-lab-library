@@ -268,6 +268,9 @@ jobs:
         env:
           SYM_FILES: ${{ steps.changes.outputs.sym_files }}
           FP_FILES: ${{ steps.changes.outputs.fp_files }}
+          # The checkout is the PR merged into this base, so the diff against
+          # it is exactly what the PR changes; the report lists only those symbols.
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           SYM_ARGS=""
           FP_ARGS=""
@@ -291,7 +294,7 @@ jobs:
           if [ "${{ steps.renders.outputs.has_renders }}" = "true" ]; then
             RENDER_ARGS="--renders-url ${{ steps.renders.outputs.base_url }} --renders-dir renders"
           fi
-          python -m validator --report $SYM_ARGS $FP_ARGS $RENDER_ARGS > report.md || true
+          python -m validator --report --base "$BASE_SHA" $SYM_ARGS $FP_ARGS $RENDER_ARGS > report.md || true
           cat report.md
 
       - name: Upload validation report
