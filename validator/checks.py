@@ -11,7 +11,7 @@ from typing import Dict, List, Optional
 
 from validator.config import LibraryRules
 from validator.lib_table import LibTableEntry, parse_lib_table
-from validator.sexpr import extract_properties, parse_sexpr
+from validator.sexpr import extract_properties, parse_kicad_file
 
 
 # ---------------------------------------------------------------------------
@@ -74,7 +74,7 @@ def parse_kicad_sym(filepath: str | Path) -> List[SymbolInfo]:
     """
     filepath = Path(filepath)
     text = filepath.read_text(encoding='utf-8')
-    tree = parse_sexpr(text)
+    tree = parse_kicad_file(text, 'kicad_symbol_lib')
 
     # tree should be ['kicad_symbol_lib', ... , ['symbol', name, ...], ...]
     symbols: List[SymbolInfo] = []

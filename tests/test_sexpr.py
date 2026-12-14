@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from validator.sexpr import parse_sexpr
+from validator.sexpr import parse_kicad_file, parse_sexpr
 
 
 class TestBasicParsing:
@@ -62,6 +62,12 @@ class TestErrorHandling:
         """Unbalanced close parenthesis should raise ValueError."""
         with pytest.raises(ValueError, match="unbalanced"):
             parse_sexpr('(foo) )')
+
+    def test_stray_close_with_balanced_count(self):
+        """A stray ')' plus a missing final ')' balance the counts; the
+        parser must still refuse instead of dropping what follows."""
+        with pytest.raises(ValueError, match="unbalanced"):
+            parse_sexpr('(lib (symbol "A")) (symbol "B"')
 
     def test_empty_input(self):
         """Empty input should raise ValueError."""
@@ -119,7 +125,7 @@ class TestKicadFormats:
 class TestTokenizerEdgeCases:
     def test_quoted_paren_value_parses(self):
         """A quoted value of "(" or ")" must not corrupt the paren balance."""
-        from validator.sexpr import parse_sexpr
+        from validator.sexpr import parse_kicad_file, parse_sexpr
         tree = parse_sexpr('(node (property "Name" "(") (property "Other" ")"))')
         assert tree[0] == 'node'
         assert tree[1] == ['property', 'Name', '(']
@@ -129,6 +135,26 @@ class TestTokenizerEdgeCases:
         """A quoted string with no closing quote must raise, not be
         silently consumed to end of file."""
         import pytest
-        from validator.sexpr import parse_sexpr
+        from validator.sexpr import parse_kicad_file, parse_sexpr
         with pytest.raises(ValueError, match="Unterminated"):
             parse_sexpr('(node (property "Name))')
+
+
+class TestParseKicadFile:
+    def test_expected_root(self):
+        assert parse_kicad_file('(kicad_symbol_lib (version 1))', 'kicad_symbol_lib')[0] == 'kicad_symbol_lib'
+
+    def test_wrong_root_raises(self):
+        with pytest.raises(ValueError, match="footprint"):
+            parse_kicad_file('(footprint "X" (layer "F.Cu"))', 'kicad_symbol_lib')
+
+    def test_several_top_level_forms_raise(self):
+        with pytest.raises(ValueError, match="2 top-level items"):
+            parse_kicad_file('(kicad_symbol_lib) (kicad_symbol_lib)', 'kicad_symbol_lib')
+
+    def test_any_of_several_roots(self):
+        assert parse_kicad_file('(fp_lib_table (version 7))', 'sym_lib_table', 'fp_lib_table')
+
+    def test_bare_root_keyword_without_paren_raises(self):
+        with pytest.raises(ValueError, match="top-level items"):
+            parse_kicad_file('kicad_symbol_lib (symbol "A")', 'kicad_symbol_lib')

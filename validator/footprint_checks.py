@@ -7,7 +7,7 @@ from typing import Dict, List, Optional, Set
 
 from validator.checks import ENV_VAR_PLACEHOLDER, CheckResult
 from validator.config import LibraryRules
-from validator.sexpr import extract_properties, parse_sexpr
+from validator.sexpr import extract_properties, parse_kicad_file
 
 
 # ---------------------------------------------------------------------------
@@ -93,7 +93,7 @@ def parse_kicad_mod(filepath: str | Path) -> FootprintInfo:
     """
     filepath = Path(filepath)
     text = filepath.read_text(encoding='utf-8')
-    tree = parse_sexpr(text)
+    tree = parse_kicad_file(text, 'footprint')
 
     # tree: ['footprint', name, ...]
     name = tree[1] if len(tree) >= 2 else ""
