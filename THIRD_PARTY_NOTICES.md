@@ -335,10 +335,10 @@ distributed with KiCad 10.0.5. Copyright KiCad library contributors.
 [CC BY-SA 4.0 with KiCad library exception](https://www.kicad.org/libraries/license/).
 
 - Symbols from Interface_USB (TPS25810RVC), Power_Protection (TPD6E05U06RVZ),
-  Connector_Generic (Conn_02x08_Odd_Even) and Mechanical (MountingHole).
+  and Connector_Generic (Conn_02x08_Odd_Even).
 - Footprints and corresponding STEP files from Package_DFN_QFN (Texas
   RVC0020A), Connector_PinHeader_2.54mm (2×08 vertical), TerminalBlock_Phoenix
   (MKDS-1,5-2-5.08) and Capacitor_SMD (CP_Elec_8x10.5).
 
-The symbols and footprints use lab library paths and metadata. The mounting
-hole BOM setting is controlled per instance. STEP files are unchanged.
+The symbols and footprints use lab library paths and metadata. Legacy
+pin stacks are consolidated and graphics simplified. STEP files are unchanged.

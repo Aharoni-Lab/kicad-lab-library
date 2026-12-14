@@ -2,7 +2,7 @@
 	(version 20260206)
 	(generator "kicad-footprint-generator")
 	(layer "F.Cu")
-	(descr "Through hole straight pin header, 2x08, 2.54mm pitch, double rows")
+	(descr "Through hole straight pin header, 2x08, 2.54mm pitch, double rows, https://gitlab.com/kicad/libraries/kicad-footprints")
 	(tags "Through hole pin header THT 2x08 2.54mm double row")
 	(property "Reference" "REF**"
 		(at 1.27 -2.38 0)
