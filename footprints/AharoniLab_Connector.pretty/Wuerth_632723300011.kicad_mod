@@ -75,7 +75,7 @@
 			)
 		)
 	)
-	(property "Source" "Drawn from the Wuerth 632723300011 drawing (revision 003.000, 2025-09-04, page 1 Recommended Land Pattern): A pads 0.3x1.2 at 0.5 mm pitch; B holes 0.65 pad / 0.4 drill at 0.8 mm pitch in two rows (0.7 mm apart); shell slots 1.0x1.6 / 0.6x1.2 at x=+-4.27; mid-plate slots 0.2x1.0 drawn as 0.5x1.3 pads with 0.2x1.0 drill (interpretation, check against the 3D model); no 3D model"
+	(property "Source" "Drawn from the Wuerth 632723300011 drawing (revision 003.000, 2025-09-04, page 1 Recommended Land Pattern): A pads 0.3x1.2 at 0.5 mm pitch; B holes 0.65 pad / 0.4 drill at 0.8 mm pitch in two rows (0.7 mm apart); shell slots 1.0x1.6 / 0.6x1.2 at x=+-4.27; lab deviation from the two 0.2x1.0 center reliefs: plated 0.45x1.60 obrounds in 0.85x2.00 GND pads for fabrication clearance, pending manufacturer and CAM confirmation; no 3D model"
 		(at 0 0 0)
 		(layer "F.Fab")
 		(hide yes)
@@ -425,16 +425,16 @@
 	)
 	(pad "S1" thru_hole oval
 		(at 0 4.58)
-		(size 0.5 1.3)
-		(drill oval 0.2 1.0)
+		(size 0.85 2.0)
+		(drill oval 0.45 1.6)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(uuid "fba43939-01a5-4ef1-bd16-2a5be80977c3")
 	)
 	(pad "S1" thru_hole oval
 		(at 0 7.68)
-		(size 0.5 1.3)
-		(drill oval 0.2 1.0)
+		(size 0.85 2.0)
+		(drill oval 0.45 1.6)
 		(layers "*.Cu" "*.Mask")
 		(remove_unused_layers no)
 		(uuid "0591aee5-c2f7-477c-8fc9-94f14cd2d1fb")
