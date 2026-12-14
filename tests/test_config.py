@@ -28,7 +28,6 @@ class TestLoadValidConfig:
     def test_load_valid_config(self, rules):
         """Should load library_rules.yaml into LibraryRules dataclass."""
         assert isinstance(rules, LibraryRules)
-        assert rules.prefix == "AharoniLab_"
         assert rules.env_var == "AHARONI_LAB_KICAD_LIB"
 
     def test_global_properties_loaded(self, rules):
@@ -54,11 +53,12 @@ class TestLoadValidConfig:
         fp = rules.global_symbol_properties["Footprint"]
         assert fp.required is False
 
-    def test_footprint_required_layers(self, rules):
-        """Should load footprint required layers list."""
-        assert "F.Cu" in rules.footprint_required_layers
-        assert "F.CrtYd" in rules.footprint_required_layers
-        assert "F.Fab" in rules.footprint_required_layers
+    def test_footprint_layer_rules(self, rules):
+        """Should load the attribute-aware footprint layer rules."""
+        assert rules.footprint_layer_rules is not None
+        assert "F.CrtYd" in rules.footprint_layer_rules.common
+        assert "F.Fab" in rules.footprint_layer_rules.common
+        assert "F.Cu" in rules.footprint_layer_rules.smd
 
     def test_naming_rules(self, rules):
         """Should load naming convention patterns."""
@@ -88,7 +88,7 @@ class TestMissingRequiredSection:
     def test_missing_global_symbol_properties(self, tmp_path):
         """Missing global_symbol_properties section should raise ValueError."""
         config = tmp_path / "bad.yaml"
-        config.write_text("library:\n  prefix: Test\n")
+        config.write_text("library:\n  env_var: TEST\n")
         with pytest.raises(ValueError, match="global_symbol_properties"):
             load_rules(config)
 

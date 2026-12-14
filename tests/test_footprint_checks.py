@@ -301,23 +301,6 @@ class TestAttributeAwareLayers:
         result = check_footprint_layers(fp_file, rules)
         assert result.passed
 
-    def test_fallback_to_flat_list(self, tmp_path):
-        from validator.config import LibraryRules
-        rules_no_layer_rules = LibraryRules(
-            footprint_required_layers=["F.Cu", "F.CrtYd"],
-        )
-        fp_file = tmp_path / "fb.kicad_mod"
-        fp_file.write_text(
-            '(footprint "FB"'
-            '  (layer "F.Cu")'
-            '  (fp_line (start 0 0) (end 1 1) (layer "F.CrtYd"))'
-            '  (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu"))'
-            ')'
-        )
-        result = check_footprint_layers(fp_file, rules_no_layer_rules)
-        assert result.passed
-
-
 class TestFootprintModels:
     """3D model references must use ${AHARONI_LAB_KICAD_LIB} and exist on disk."""
 
