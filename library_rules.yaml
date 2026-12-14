@@ -23,8 +23,10 @@ global_symbol_properties:
     pattern: "^(Yes|No)$"
   Manufacturer:
     required: false
+    required_when_validated: true   # a part proven on a board names its maker
   MPN:
     required: false
+    required_when_validated: true   # ...and the exact orderable part
     pattern: "^(?!N/?A$|TBD$|TODO$).+"
   Contributor:
     required: false
