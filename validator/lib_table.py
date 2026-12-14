@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List
 
-from validator.sexpr import parse_sexpr
+from validator.sexpr import parse_kicad_file
 
 # The standard per-entry fields this module models explicitly. Anything
 # else KiCad writes (e.g. a bare "(disabled)" on deactivated libraries)
@@ -72,7 +72,7 @@ def parse_lib_table(source: str | Path) -> List[LibTableEntry]:
             raise ValueError(f"Library table not found: {source}")
         text = path.read_text(encoding='utf-8')
 
-    tree = parse_sexpr(text)
+    tree = parse_kicad_file(text, 'sym_lib_table', 'fp_lib_table')
     entries: List[LibTableEntry] = []
     for node in tree:
         if not isinstance(node, list) or not node or node[0] != 'lib':

@@ -40,11 +40,39 @@ def parse_sexpr(text: str) -> list:
             f"Malformed S-expression: unbalanced parentheses "
             f"({open_count} open, {close_count} close)"
         )
+    # Equal counts are not enough: a stray ')' plus a missing final ')'
+    # balance, and everything after the stray one would be silently lost.
+    depth = 0
+    for kind, _ in tokens:
+        depth += kind == _OPEN
+        depth -= kind == _CLOSE
+        if depth < 0:
+            raise ValueError(
+                "Malformed S-expression: unbalanced parentheses "
+                "(a ')' closes more than was opened)"
+            )
     result, _ = _parse_tokens(tokens, 0)
     # If top-level produced a single group, return it directly.
     if len(result) == 1:
         return result[0]
     return result
+
+
+def parse_kicad_file(text: str, *roots: str) -> list:
+    """Parse a whole KiCad file: exactly one top-level form whose keyword is one of *roots*.
+
+    Catches text that parses as S-expressions but is not the expected
+    file, such as a footprint saved with a ``.kicad_sym`` name or two
+    libraries pasted together, which would otherwise yield no symbols
+    and vacuously pass every check.
+    """
+    tree = parse_sexpr(text)
+    if not (isinstance(tree, list) and tree and isinstance(tree[0], str) and tree[0] in roots):
+        found = tree[0] if isinstance(tree, list) and tree and isinstance(tree[0], str) else "several top-level forms"
+        raise ValueError(
+            f"Expected one ({' or ('.join(roots)} ...) form, found {found!r}"
+        )
+    return tree
 
 
 def _tokenize(text: str) -> List[_Token]:

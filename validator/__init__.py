@@ -40,7 +40,7 @@ from validator.footprint_checks import (
 )
 from validator.lib_table import LibTableEntry, parse_lib_table, serialize_lib_table
 from validator.report import generate_report
-from validator.sexpr import extract_properties, parse_sexpr
+from validator.sexpr import extract_properties, parse_kicad_file, parse_sexpr
 from validator.table_gen import write_generated_tables
 
 __all__ = [
@@ -77,6 +77,7 @@ __all__ = [
     "parse_kicad_mod",
     "parse_kicad_sym",
     "parse_lib_table",
+    "parse_kicad_file",
     "parse_sexpr",
     "resolve_table_uri",
     "serialize_lib_table",

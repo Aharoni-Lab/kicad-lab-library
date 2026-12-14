@@ -41,6 +41,26 @@ class TestExitCodes:
         assert rc == 1
         assert 'FAIL' in out
 
+    def test_symbol_after_stray_paren_is_not_silently_dropped(self, tmp_repo, monkeypatch, capsys):
+        """A stray ')' used to end the library early: the symbols after it
+        vanished from validation and the run passed."""
+        bad_props = dict(GOOD_SYMBOL_PROPS)
+        del bad_props['Validated']
+        lib = make_symbol_lib(make_symbol('GoodPart', GOOD_SYMBOL_PROPS)).rstrip()
+        bad = make_symbol('BadPart', bad_props).rstrip()
+        # Close the library, add a stray ')', then a symbol missing its own ')':
+        # the parenthesis counts still balance.
+        lib = lib + ') ' + bad[:-1]
+        (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text(lib)
+        monkeypatch.chdir(tmp_repo)
+        assert main(['--all']) == 1
+        assert 'FAIL' in capsys.readouterr().out
+
+    def test_footprint_saved_as_symbol_library_fails(self, tmp_repo, monkeypatch, capsys):
+        (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text('(footprint "X" (layer "F.Cu"))')
+        monkeypatch.chdir(tmp_repo)
+        assert main(['--all']) == 1
+
     def test_duplicate_symbols_fail_check_all(self, tmp_repo, monkeypatch, capsys):
         lib = make_symbol_lib(make_symbol('GoodPart', GOOD_SYMBOL_PROPS))
         (tmp_repo / 'symbols' / 'AharoniLab_Test.kicad_sym').write_text(lib)
