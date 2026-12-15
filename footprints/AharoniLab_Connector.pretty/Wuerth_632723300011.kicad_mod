@@ -155,7 +155,7 @@
 		(uuid "19b43d43-5c05-41b4-ba00-815987c482a1")
 	)
 	(fp_line
-		(start -4.49 11.53)
+		(start -4.49 10.1)
 		(end -4.49 8.4)
 		(stroke
 			(width 0.12)
@@ -165,7 +165,7 @@
 		(uuid "059182f3-884e-40c8-9c04-215ee07a2b67")
 	)
 	(fp_line
-		(start 4.49 11.53)
+		(start 4.49 10.1)
 		(end 4.49 8.4)
 		(stroke
 			(width 0.12)
