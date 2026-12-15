@@ -342,3 +342,14 @@ distributed with KiCad 10.0.5. Copyright KiCad library contributors.
 
 The symbols and footprints use lab library paths and metadata. Legacy
 pin stacks are consolidated and graphics simplified. STEP files are unchanged.
+
+### Receiver carrier parts
+
+Additional KiCad 10.0.5 library derivatives under the same terms above.
+Symbols use redrawn bodies and pin data from Connector_Generic (02×20),
+Interface_USB (TS3USB30E), Interface_Expansion (TCA9535) and Connector
+(JK0654219). Footprints and STEP files come from Connector_PinSocket_2.54mm
+(02×08, 02×20), Connector_RJ (Pulse JK0654219NL), Connector_USB (USB4085),
+Package_SO (TSSOP-10, TSSOP-24) and Package_DFN_QFN (48 and 64 pins).
+The QFN-64 uses a 4.7 mm thermal land. The STEP with 4.1 mm exposed pad
+is a body envelope only. Do not infer the land pattern from that model.
